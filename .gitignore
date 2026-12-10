@@ -1,0 +1,9 @@
+# 키와 비밀번호가 든 환경 변수 파일 (R-TECH-3, R-TECH-4, DESIGN 9절)
+.env*
+
+# 설치·빌드 결과물 (공고 4.1-4)
+node_modules/
+.next/
+
+# 클로드 대화 기록 내보낸 파일: 커밋 금지 (공고 4.1-6)
+session-export-*.zip
