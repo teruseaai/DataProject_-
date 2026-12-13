@@ -1,4 +1,4 @@
-// /contests/[id] 화면: 대회 화면 (PLAN 단계 15, 17, 18, 19, 20, 21, 25, 26)
+// /contests/[id] 화면: 대회 화면 (PLAN 단계 15, 17, 18, 19, 20, 21, 25, 26, 27)
 // - MSG_TEXT의 blocked: true 항목은 result 표지로 보인다(「막힘」 또는 「실패」로 시작).
 // 근거: DESIGN 4절(/contests/[id], 모두 볼 수 있음, 아래 역할별 영역), R-CON-2, R-ROLE-3
 // - 누구나 이름과 시작·종료 시각을 본다.
@@ -91,6 +91,13 @@ export default async function ContestPage({
         ))}
 
       {ownerOk && <SetterArea contestId={contest.id} started={ownerOk.started} />}
+
+      {/* 단계 27: 그 대회의 출제자에게 「응시 목록」 링크(DESIGN 4절, PRD 4절: 링크 글자는 「응시 목록」). 실제로 막는 일은 응시 목록 화면의 서버가 한다. */}
+      {ownerOk && (
+        <p>
+          <a href={`/contests/${contest.id}/attempts`}>응시 목록</a>
+        </p>
+      )}
 
       {user && role === 'player' && <PlayerArea contestId={contest.id} userId={user.id} />}
 
