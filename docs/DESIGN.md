@@ -240,6 +240,7 @@ qz_attempts 1 ── N qz_responses N ── 1 qz_questions
 1. 깃허브 로그인: Supabase Auth의 GitHub 공급자를 쓴다. 인증 뒤 돌아올 주소는 Vercel 배포 주소로 정한다.
 2. 이메일·비밀번호 로그인: Supabase Auth의 이메일 로그인을 쓴다. 채점용 계정은 가입 확인 메일 없이 로그인되어야 한다(R-AUTH-4).
 3. 역할: 첫 로그인 뒤 역할 선택 화면(`/role`)에서 고른다. 로그인한 사용자에게 `qz_profiles.role`이 없으면 이 화면으로 보내고, 이미 있으면 이 화면을 건너뛴다. `qz_profiles.role`에는 한 번만 쓰고, 그 뒤에는 고치는 요청을 막는다.
+   - 표시 이름: `/role`에서 역할을 저장할 때 서버가 `display_name`을 깃허브 사용자 이름(`user_metadata.user_name`)으로 정한다. 비어 있거나 가져올 수 없으면 이메일은 쓰지 않고 「사용자-」에 user id 앞 4글자를 붙인다. 입력 칸은 두지 않는다.
 
 ### 6.2 대회 개최 (R-CON-*)
 1. 출제자가 이름, 시작 시각, 종료 시각을 넣고 저장한다.

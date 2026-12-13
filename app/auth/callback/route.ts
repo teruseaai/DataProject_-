@@ -1,10 +1,11 @@
-// 깃허브 인증 뒤 돌아오는 경로: GET /auth/callback?code=... (PLAN 단계 13-1)
-// 근거: R-AUTH-1(인증 뒤 이 앱의 배포 주소로 돌아옴), DESIGN 6.1-1
+// 깃허브 인증 뒤 돌아오는 경로: GET /auth/callback?code=... (PLAN 단계 13-1, 13-2)
+// 근거: R-AUTH-1(인증 뒤 이 앱의 배포 주소로 돌아옴), DESIGN 6.1-1, DESIGN 6.1-3
 // - Supabase가 보낸 code를 로그인 세션(쿠키)으로 바꾼다.
-// - 돌아간 뒤 갈 곳은 '/'로 고정한다. 주소에 실린 값으로 다른 곳에 보내지 않는다(다른 사이트로 보내는 허점 방지).
-// - publishable 키만 쓰는 서버 연결(session.ts)을 쓴다. secret 키는 쓰지 않는다.
+// - qz_profiles에 행이 없으면 /role, 있으면 /로 보낸다. 주소에 실린 값으로 다른 곳에 보내지 않는다.
+// - 세션은 publishable 키 연결(session.ts)로 만들고, qz_profiles 확인은 서버 전용 profile.ts가 한다.
 import { NextResponse, type NextRequest } from 'next/server'
 import { createSessionClient } from '../../../lib/supabase/session'
+import { getMyRole } from '../../../lib/supabase/profile'
 
 function appOrigin(request: NextRequest): string {
   // 로컬 개발에서는 요청 주소의 origin을 쓴다.
@@ -27,16 +28,17 @@ export async function GET(request: NextRequest) {
   }
 
   const supabase = await createSessionClient()
-  const { error } = await supabase.auth.exchangeCodeForSession(code)
+  const { data, error } = await supabase.auth.exchangeCodeForSession(code)
 
-  if (error) {
+  if (error || !data?.user) {
     return NextResponse.redirect(`${origin}/login?error=github`)
   }
 
-  // TODO(단계 13-2): 여기서 로그인한 사용자의 qz_profiles 행이 있는지 서버에서 확인한다.
-  //   - 행이 없으면 `${origin}/role` 로 보낸다(DESIGN 6.1-3: 첫 로그인 뒤 역할 선택).
-  //   - 행이 있으면 아래처럼 첫 화면으로 보낸다.
-  //   지금(13-1)은 이 분기를 만들지 않았다.
+  // 단계 13-2: qz_profiles에 이 사람의 행이 없으면 역할 선택 화면으로 보낸다(DESIGN 6.1-3).
+  const role = await getMyRole(data.user.id)
+  if (role === null) {
+    return NextResponse.redirect(`${origin}/role`)
+  }
 
   return NextResponse.redirect(`${origin}/`)
 }
