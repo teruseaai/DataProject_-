@@ -1,10 +1,11 @@
-// 대회 화면의 출제자 영역 (PLAN 단계 17·18) — 서버 컴포넌트
-// 근거: DESIGN 4절(출제자 영역: 자료 칸과 저장, 문항 넣기 양식, 초안 카드 목록), DESIGN 4.1(초안 카드), R-Q-7, R-BLK-1
+// 대회 화면의 출제자 영역 (PLAN 단계 17·18·19) — 서버 컴포넌트
+// 근거: DESIGN 4절(출제자 영역: 자료 칸과 저장, 문항 넣기 양식, 초안 카드 목록과 승인 단추), DESIGN 4.1(초안 카드), R-Q-7, R-Q-8, R-BLK-1
 // - 부르는 쪽(page.tsx)이 「그 대회의 출제자」인지 확인한 뒤에만 이 컴포넌트를 보인다.
-// - 시작 뒤에는 양식을 보이지 않는다. 서버 액션도 따로 막는다.
-// - 승인 단추(question-approve)는 단계 19에서 더한다.
+// - 시작 뒤에는 양식과 승인 단추를 보이지 않는다. 서버 액션도 따로 막는다.
+// - 승인 단추(question-approve)는 초안 카드마다 1개, 승인한 문항 카드에는 두지 않는다(R-Q-8).
 import { getSourceText, listQuestionsForOwner } from '../../../lib/supabase/setter-area'
 import { saveSource, saveQuestion } from './actions'
+import { approveQuestion } from './approve-action'
 
 export default async function SetterArea({ contestId, started }: { contestId: string; started: boolean }) {
   const [sourceText, questions] = await Promise.all([
@@ -108,6 +109,14 @@ export default async function SetterArea({ contestId, started }: { contestId: st
             <p>근거 문장: {q.evidence ?? '(없음)'}</p>
             <p>근거의 출처: {q.evidence_source ?? '(없음)'}</p>
             <p>상태: {q.approved ? '승인됨' : '초안'}</p>
+            {/* 단계 19: 초안이고 시작 전일 때만 승인 단추 1개 */}
+            {!q.approved && !started && (
+              <form action={approveQuestion.bind(null, contestId, q.id)}>
+                <button data-testid="question-approve" type="submit">
+                  승인
+                </button>
+              </form>
+            )}
           </article>
         ))
       )}

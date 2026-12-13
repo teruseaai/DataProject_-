@@ -1,4 +1,4 @@
-// /contests/[id] 화면: 대회 화면 (PLAN 단계 15, 17, 18)
+// /contests/[id] 화면: 대회 화면 (PLAN 단계 15, 17, 18, 19)
 // 근거: DESIGN 4절(/contests/[id], 모두 볼 수 있음, 아래 역할별 영역), R-CON-2, R-ROLE-3
 // - 누구나 이름과 시작·종료 시각을 본다.
 // - 그 대회의 출제자에게만 출제자 영역(자료, 문항 넣기, 초안 카드)을 보인다. 자료·정답·근거는 다른 사람에게 보내지 않는다(R-SC-3).
@@ -20,6 +20,16 @@ const MSG_TEXT: Record<string, { text: string; blocked: boolean }> = {
   'q-choices': { text: '선택지 4개를 모두 넣어 주세요.', blocked: false },
   'q-correct': { text: '정답 번호는 1~4 가운데 하나여야 합니다.', blocked: false },
   'q-saved': { text: '문항을 초안으로 저장했습니다. 승인한 문항만 대회에 쓰입니다.', blocked: false },
+  // 단계 19: 승인 결과(DESIGN 7.2)
+  'a-ok': { text: '승인했습니다.', blocked: false },
+  'a-not-found': { text: '막힘: 이 대회의 문항이 아닙니다.', blocked: true },
+  'a-already': { text: '막힘: 이미 승인한 문항입니다.', blocked: true },
+  'a-criterion': { text: '막힘: 최상급 표현(가장·최초·최고·제일·최대·최소)이 있으면 판단 기준을 적어야 합니다.', blocked: true },
+  'a-evidence-empty': { text: '막힘: 근거 문장을 적어야 합니다.', blocked: true },
+  'a-no-source': { text: '막힘: 대회의 자료가 없어 근거 문장을 확인할 수 없습니다. 자료를 먼저 저장해 주세요.', blocked: true },
+  'a-evidence-not-in-source': { text: '막힘: 근거 문장이 대회의 자료에 그대로 들어 있지 않습니다.', blocked: true },
+  'a-evidence-source': { text: '막힘: 근거의 출처를 적어야 합니다.', blocked: true },
+  'a-choices-duplicate': { text: '막힘: 선택지 4개가 서로 달라야 합니다(앞뒤 공백은 지우고 비교).', blocked: true },
 }
 
 export default async function ContestPage({
