@@ -1,9 +1,10 @@
-// /contests/[id] 화면: 대회 화면 (PLAN 단계 15, 17, 18, 19, 20, 21)
+// /contests/[id] 화면: 대회 화면 (PLAN 단계 15, 17, 18, 19, 20, 21, 25, 26)
 // - MSG_TEXT의 blocked: true 항목은 result 표지로 보인다(「막힘」 또는 「실패」로 시작).
 // 근거: DESIGN 4절(/contests/[id], 모두 볼 수 있음, 아래 역할별 영역), R-CON-2, R-ROLE-3
 // - 누구나 이름과 시작·종료 시각을 본다.
 // - 그 대회의 출제자에게만 출제자 영역(자료, 문항 넣기, 초안 카드)을 보인다. 자료·정답·근거는 다른 사람에게 보내지 않는다(R-SC-3).
 // - 역할이 player인 사용자에게 응시자 영역(응시 시작 또는 이어 풀기)을 보인다(단계 21).
+// - 내 답안과 순위표는 대회 화면에 두지 않고 링크로 간다(DESIGN 4절, PRD 4절): my-answers-link(응시자), leaderboard-link(모두).
 import { notFound } from 'next/navigation'
 import { connection } from 'next/server'
 import { getContest } from '../../../lib/supabase/contests'
@@ -92,6 +93,22 @@ export default async function ContestPage({
       {ownerOk && <SetterArea contestId={contest.id} started={ownerOk.started} />}
 
       {user && role === 'player' && <PlayerArea contestId={contest.id} userId={user.id} />}
+
+      {/* 단계 25: 내 답안 링크(응시자에게). 남의 답안은 그 화면의 서버가 막는다. */}
+      {user && role === 'player' && (
+        <p>
+          <a data-testid="my-answers-link" href={`/contests/${contest.id}/my-answers`}>
+            내 답안
+          </a>
+        </p>
+      )}
+
+      {/* 단계 26: 순위표 링크(외부인도 볼 수 있음) */}
+      <p>
+        <a data-testid="leaderboard-link" href={`/contests/${contest.id}/leaderboard`}>
+          순위표
+        </a>
+      </p>
 
       <p>
         <a href="/">첫 화면으로 돌아가기</a>
