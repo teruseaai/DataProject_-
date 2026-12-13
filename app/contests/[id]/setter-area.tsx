@@ -1,4 +1,4 @@
-// 대회 화면의 출제자 영역 (PLAN 단계 17·18·19) — 서버 컴포넌트
+// 대회 화면의 출제자 영역 (PLAN 단계 17·18·19·20) — 서버 컴포넌트
 // 근거: DESIGN 4절(출제자 영역: 자료 칸과 저장, 문항 넣기 양식, 초안 카드 목록과 승인 단추), DESIGN 4.1(초안 카드), R-Q-7, R-Q-8, R-BLK-1
 // - 부르는 쪽(page.tsx)이 「그 대회의 출제자」인지 확인한 뒤에만 이 컴포넌트를 보인다.
 // - 시작 뒤에는 양식과 승인 단추를 보이지 않는다. 서버 액션도 따로 막는다.
@@ -6,6 +6,7 @@
 import { getSourceText, listQuestionsForOwner } from '../../../lib/supabase/setter-area'
 import { saveSource, saveQuestion } from './actions'
 import { approveQuestion } from './approve-action'
+import { aiDraft } from './ai-action'
 
 export default async function SetterArea({ contestId, started }: { contestId: string; started: boolean }) {
   const [sourceText, questions] = await Promise.all([
@@ -36,7 +37,12 @@ export default async function SetterArea({ contestId, started }: { contestId: st
             </p>
             <button data-testid="source-save" type="submit">
               자료 저장
+            </button>{' '}
+            {/* 단계 20: 같은 양식이라 source-text의 글이 함께 서버로 간다(DESIGN 6.4-1). */}
+            <button data-testid="ai-draft" type="submit" formAction={aiDraft.bind(null, contestId)}>
+              AI 초안 만들기
             </button>
+            <p>AI 초안은 초안으로만 저장되고, 승인 검사를 거쳐야 대회에 쓰입니다.</p>
           </form>
 
           {/* 단계 18: 문항 넣기 양식(카드 목록과 떨어진 곳에 1개, DESIGN 4.1) */}

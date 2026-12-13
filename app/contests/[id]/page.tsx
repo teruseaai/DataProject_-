@@ -1,4 +1,5 @@
-// /contests/[id] 화면: 대회 화면 (PLAN 단계 15, 17, 18, 19)
+// /contests/[id] 화면: 대회 화면 (PLAN 단계 15, 17, 18, 19, 20)
+// - MSG_TEXT의 blocked: true 항목은 result 표지로 보인다(「막힘」 또는 「실패」로 시작).
 // 근거: DESIGN 4절(/contests/[id], 모두 볼 수 있음, 아래 역할별 영역), R-CON-2, R-ROLE-3
 // - 누구나 이름과 시작·종료 시각을 본다.
 // - 그 대회의 출제자에게만 출제자 영역(자료, 문항 넣기, 초안 카드)을 보인다. 자료·정답·근거는 다른 사람에게 보내지 않는다(R-SC-3).
@@ -30,6 +31,12 @@ const MSG_TEXT: Record<string, { text: string; blocked: boolean }> = {
   'a-evidence-not-in-source': { text: '막힘: 근거 문장이 대회의 자료에 그대로 들어 있지 않습니다.', blocked: true },
   'a-evidence-source': { text: '막힘: 근거의 출처를 적어야 합니다.', blocked: true },
   'a-choices-duplicate': { text: '막힘: 선택지 4개가 서로 달라야 합니다(앞뒤 공백은 지우고 비교).', blocked: true },
+  // 단계 20: AI 초안(R-AI-2: 실패하면 result가 「실패」로 시작하고 손으로 넣는 칸을 안내)
+  'ai-ok': { text: 'AI 초안을 만들었습니다. 문항 목록에서 확인하고 승인해 주세요.', blocked: false },
+  'ai-failed': {
+    text: '실패: AI 초안을 만들지 못했습니다. 아래 「문항 넣기」 칸(본문, 선택지, 정답, 판단 기준, 근거 문장, 근거의 출처)에 직접 넣어 등록해 주세요.',
+    blocked: true,
+  },
 }
 
 export default async function ContestPage({
