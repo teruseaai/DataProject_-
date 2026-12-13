@@ -1,23 +1,63 @@
-// /contests/[id] 화면: 대회 화면 뼈대 (PLAN 단계 15)
-// 근거: DESIGN 4절(/contests/[id], 모두 볼 수 있음), R-CON-2(시작·종료 시각을 보임), R-ROLE-3
-// - 이름과 시작·종료 시각만 보인다. 역할별 영역과 링크(leaderboard-link 등)는 뒤 단계에서 더한다.
+// /contests/[id] 화면: 대회 화면 (PLAN 단계 15, 17, 18)
+// 근거: DESIGN 4절(/contests/[id], 모두 볼 수 있음, 아래 역할별 영역), R-CON-2, R-ROLE-3
+// - 누구나 이름과 시작·종료 시각을 본다.
+// - 그 대회의 출제자에게만 출제자 영역(자료, 문항 넣기, 초안 카드)을 보인다. 자료·정답·근거는 다른 사람에게 보내지 않는다(R-SC-3).
 import { notFound } from 'next/navigation'
 import { connection } from 'next/server'
 import { getContest } from '../../../lib/supabase/contests'
+import { getCurrentUser } from '../../../lib/supabase/auth'
+import { checkOwner } from '../../../lib/supabase/setter-area'
 import { formatKst } from '../../../lib/time'
+import SetterArea from './setter-area'
 
-export default async function ContestPage({ params }: { params: Promise<{ id: string }> }) {
-  await connection() // 요청마다 DB에서 새로 읽는다(미리 만들어 둔 화면을 쓰지 않음).
+// 저장 뒤 안내. 주소에 실린 값은 이 목록의 글만 보인다(임의의 글을 화면에 싣지 않음).
+const MSG_TEXT: Record<string, { text: string; blocked: boolean }> = {
+  'not-owner': { text: '막힘: 이 대회의 출제자만 할 수 있습니다.', blocked: true },
+  started: { text: '막힘: 대회가 시작되어 자료와 문항을 고칠 수 없습니다.', blocked: true },
+  'source-empty': { text: '자료를 넣어 주세요.', blocked: false },
+  'source-saved': { text: '자료를 저장했습니다.', blocked: false },
+  'q-body': { text: '본문을 넣어 주세요.', blocked: false },
+  'q-choices': { text: '선택지 4개를 모두 넣어 주세요.', blocked: false },
+  'q-correct': { text: '정답 번호는 1~4 가운데 하나여야 합니다.', blocked: false },
+  'q-saved': { text: '문항을 초안으로 저장했습니다. 승인한 문항만 대회에 쓰입니다.', blocked: false },
+}
+
+export default async function ContestPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>
+  searchParams: Promise<{ msg?: string }>
+}) {
+  await connection() // 요청마다 DB에서 새로 읽는다.
 
   const { id } = await params
   const contest = await getContest(id)
   if (!contest) notFound()
+
+  const { msg } = await searchParams
+  const message = msg ? MSG_TEXT[msg] : undefined
+
+  // 출제자 영역을 보일지 서버에서 정한다.
+  const user = await getCurrentUser()
+  const owner = user ? await checkOwner(contest.id, user.id) : null
 
   return (
     <main>
       <h1>{contest.title}</h1>
       <p>시작 시각: {formatKst(contest.starts_at)} (한국 시각)</p>
       <p>종료 시각: {formatKst(contest.ends_at)} (한국 시각)</p>
+
+      {message &&
+        (message.blocked ? (
+          <p data-testid="result" role="alert">
+            {message.text}
+          </p>
+        ) : (
+          <p role="status">{message.text}</p>
+        ))}
+
+      {owner?.ok === true && <SetterArea contestId={contest.id} started={owner.started} />}
 
       <p>
         <a href="/">첫 화면으로 돌아가기</a>
