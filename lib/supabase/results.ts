@@ -59,17 +59,38 @@ export async function getQuestionsForResult(
   const map = new Map<string, { body: string; choices: string[]; correct: number | null }>()
   if (ids.length === 0) return map
   const admin = createAdminClient()
+
+  // 열 목록은 경우마다 고정된 글자로 따로 쓴다. supabase-js가 이 글자를 읽어 결과 타입을 만들기 때문이다.
+  if (withCorrect) {
+    // 공개 뒤에만: correct_choice를 읽는다.
+    const { data, error } = await admin
+      .from('qz_questions')
+      .select('id, body, choices, correct_choice')
+      .eq('contest_id', contestId)
+      .in('id', ids)
+    if (error) throw new Error('문항을 읽지 못했습니다.')
+    for (const r of data ?? []) {
+      map.set(String(r.id), {
+        body: String(r.body),
+        choices: Array.isArray(r.choices) ? r.choices.map(String) : [],
+        correct: typeof r.correct_choice === 'number' ? r.correct_choice : null,
+      })
+    }
+    return map
+  }
+
+  // 공개 전: correct_choice를 열 목록에 넣지 않는다(DB에서 읽지도 않음).
   const { data, error } = await admin
     .from('qz_questions')
-    .select(withCorrect ? 'id, body, choices, correct_choice' : 'id, body, choices')
+    .select('id, body, choices')
     .eq('contest_id', contestId)
     .in('id', ids)
   if (error) throw new Error('문항을 읽지 못했습니다.')
-  for (const r of (data ?? []) as { id: string; body: string; choices: string[]; correct_choice?: number }[]) {
-    map.set(r.id, {
-      body: r.body,
-      choices: r.choices,
-      correct: withCorrect && typeof r.correct_choice === 'number' ? r.correct_choice : null,
+  for (const r of data ?? []) {
+    map.set(String(r.id), {
+      body: String(r.body),
+      choices: Array.isArray(r.choices) ? r.choices.map(String) : [],
+      correct: null,
     })
   }
   return map
