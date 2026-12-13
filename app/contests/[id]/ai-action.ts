@@ -19,7 +19,7 @@ export async function aiDraft(contestId: string, formData: FormData) {
   if (!user) redirect('/login')
 
   const owner = await checkOwner(contestId, user.id)
-  if (!owner.ok) {
+  if ('reason' in owner) {
     if (owner.reason === 'not-found') redirect('/')
     back(contestId, 'not-owner')
   }

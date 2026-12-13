@@ -17,7 +17,7 @@ async function requireEditable(contestId: string): Promise<void> {
   if (!user) redirect('/login')
 
   const check = await checkOwner(contestId, user.id)
-  if (!check.ok) {
+  if ('reason' in check) {
     if (check.reason === 'not-found') redirect('/')
     back(contestId, 'not-owner')
   }
