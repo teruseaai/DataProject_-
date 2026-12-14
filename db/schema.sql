@@ -90,3 +90,8 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON
   public.qz_attempts,
   public.qz_responses
 TO service_role;
+-- Revoke default privileges from public roles (anon, authenticated).
+REVOKE TRUNCATE, REFERENCES, TRIGGER ON TABLE
+  public.qz_profiles, public.qz_contests, public.qz_contest_sources,
+  public.qz_questions, public.qz_attempts, public.qz_responses
+FROM anon, authenticated;
